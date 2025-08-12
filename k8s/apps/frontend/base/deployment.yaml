@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: 095352988860.dkr.ecr.ap-northeast-2.amazonaws.com/ourteam-frontend:v1.1.0
+        image: 095352988860.dkr.ecr.ap-northeast-2.amazonaws.com/ourteam-frontend:v1.3.0
         ports:
         - containerPort: 3000
           protocol: TCP
