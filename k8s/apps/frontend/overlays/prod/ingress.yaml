@@ -9,6 +9,11 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/load-balancer-name: ourteam-prod-alb
     
+    # HTTPS/SSL 설정
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-northeast-2:095352988860:certificate/0a9ccb32-ad27-4e34-9de1-540ddd07d127
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    
     # Health Check 설정 (Prod는 더 엄격)
     alb.ingress.kubernetes.io/healthcheck-path: /api/health
     alb.ingress.kubernetes.io/healthcheck-interval-seconds: '15'
@@ -19,15 +24,16 @@ metadata:
     # 서브넷 설정 (퍼블릭 서브넷에 ALB 배치)
     alb.ingress.kubernetes.io/subnets: subnet-024981a2f17ba20a6,subnet-04e079baf1a790632
     
-    # 보안 강화 설정 (SSL 인증서 설정 후 활성화)
-    # alb.ingress.kubernetes.io/ssl-redirect: '443'
-    
     # WAF 연결 (향후 추가 가능)
     # alb.ingress.kubernetes.io/wafv2-acl-arn: arn:aws:wafv2:...
     
     # 태그 추가
     alb.ingress.kubernetes.io/tags: Environment=prod,Project=ourteam,CostCenter=infrastructure
 spec:
+  tls:
+  - hosts:
+    - ourteam.click
+    secretName: ourteam-tls-secret
   rules:
   - host: ourteam.click  # 프로덕션 도메인
     http:

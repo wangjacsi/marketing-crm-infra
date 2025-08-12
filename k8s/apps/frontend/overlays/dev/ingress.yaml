@@ -9,6 +9,11 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/load-balancer-name: ourteam-dev-alb
     
+    # HTTPS/SSL 설정
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-northeast-2:095352988860:certificate/0a9ccb32-ad27-4e34-9de1-540ddd07d127
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    
     # Health Check 설정
     alb.ingress.kubernetes.io/healthcheck-path: /api/health
     alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
@@ -24,8 +29,13 @@ metadata:
     # 태그 추가
     alb.ingress.kubernetes.io/tags: Environment=dev,Project=ourteam
 spec:
+  tls:
+  - hosts:
+    - dev.ourteam.click
+    secretName: ourteam-tls-secret
   rules:
-  - http:
+  - host: dev.ourteam.click
+    http:
       paths:
       - path: /
         pathType: Prefix
