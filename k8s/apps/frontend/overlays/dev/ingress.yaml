@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend-ingress
+  annotations:
+    # ALB Controller 설정
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/load-balancer-name: ourteam-dev-alb
+    
+    # Health Check 설정
+    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+    alb.ingress.kubernetes.io/healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: '5'
+    
+    # 서브넷 설정 (퍼블릭 서브넷에 ALB 배치)
+    alb.ingress.kubernetes.io/subnets: subnet-024981a2f17ba20a6,subnet-04e079baf1a790632
+    
+    # 보안 그룹 (기본값 사용)
+    # alb.ingress.kubernetes.io/security-groups: sg-xxxxx
+    
+    # 태그 추가
+    alb.ingress.kubernetes.io/tags: Environment=dev,Project=ourteam
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend-service
+            port:
+              number: 80

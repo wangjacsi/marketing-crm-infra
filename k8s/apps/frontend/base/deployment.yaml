@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  replicas: 2  # Pod 복제본 수 (고가용성)
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: 095352988860.dkr.ecr.ap-northeast-2.amazonaws.com/ourteam-frontend:v1.1.0
+        ports:
+        - containerPort: 3000
+          protocol: TCP
+        env:
+        # ConfigMap에서 공개 환경변수 로드
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: frontend-config
+              key: NODE_ENV
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: frontend-config
+              key: PORT
+        - name: NEXT_TELEMETRY_DISABLED
+          valueFrom:
+            configMapKeyRef:
+              name: frontend-config
+              key: NEXT_TELEMETRY_DISABLED
+        # Secret에서 민감한 환경변수 로드 (ExternalSecret이 생성)
+        envFrom:
+        - secretRef:
+            name: frontend-secrets
+        resources:
+          requests:  # 최소 요구 리소스
+            memory: "128Mi"
+            cpu: "100m"
+          limits:    # 최대 사용 리소스
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:   # 컨테이너 생존 확인
+          httpGet:
+            path: /api/health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:  # 트래픽 수신 준비 확인
+          httpGet:
+            path: /api/health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        securityContext:  # 보안 설정
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL

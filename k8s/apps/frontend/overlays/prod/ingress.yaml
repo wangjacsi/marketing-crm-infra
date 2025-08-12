@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend-ingress
+  annotations:
+    # ALB Controller 설정
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/load-balancer-name: ourteam-prod-alb
+    
+    # Health Check 설정 (Prod는 더 엄격)
+    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '15'
+    alb.ingress.kubernetes.io/healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    
+    # 서브넷 설정 (퍼블릭 서브넷에 ALB 배치)
+    alb.ingress.kubernetes.io/subnets: subnet-024981a2f17ba20a6,subnet-04e079baf1a790632
+    
+    # 보안 강화 설정 (SSL 인증서 설정 후 활성화)
+    # alb.ingress.kubernetes.io/ssl-redirect: '443'
+    
+    # WAF 연결 (향후 추가 가능)
+    # alb.ingress.kubernetes.io/wafv2-acl-arn: arn:aws:wafv2:...
+    
+    # 태그 추가
+    alb.ingress.kubernetes.io/tags: Environment=prod,Project=ourteam,CostCenter=infrastructure
+spec:
+  rules:
+  - host: ourteam.click  # 프로덕션 도메인
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend-service
+            port:
+              number: 80
+  - http:  # 도메인 없는 접근도 허용 (테스트용)
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend-service
+            port:
+              number: 80
