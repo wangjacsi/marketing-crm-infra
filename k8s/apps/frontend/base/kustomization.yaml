@@ -8,10 +8,9 @@ resources:
 - external-secret.yaml
 - service.yaml
 
-# 공통 라벨 추가
+# 공통 라벨 추가 (version 제거 - selector 고정 문제 해결)
 commonLabels:
   app: frontend
-  version: v1.1.0
 
 # 공통 네임 접두사 (overlay에서 override 가능)
 namePrefix: ""
@@ -19,4 +18,4 @@ namePrefix: ""
 # 이미지 태그 관리
 images:
 - name: 095352988860.dkr.ecr.ap-northeast-2.amazonaws.com/ourteam-frontend
-  newTag: v1.1.0
+  newTag: v1.3.0
